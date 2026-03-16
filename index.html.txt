@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Chess with Stockfish</title>
+  <link rel="stylesheet" href="chessboard.css">
+  <script src="chess.js"></script>
+  <script src="chessboard.js"></script>
+  <script src="stockfish.js"></script>
+</head>
+<body>
+
+<div id="board" style="width: 90vw; max-width: 400px;"></div>
+
+<script>
+  var game = new Chess();
+  var board = Chessboard('board', {
+    position: 'start',
+    draggable: true,
+    onDrop: handleMove,
+    responsive: true
+  });
+
+  var engine = new Worker('stockfish.worker.js');
+
+  function handleMove(source, target) {
+      var move = game.move({from: source, to: target, promotion: 'q'});
+      if (move === null) return 'snapback';
+
+      engine.postMessage('position fen ' + game.fen());
+      engine.postMessage('go depth 15');
+  }
+
+  engine.onmessage = function(event) {
+      console.log(event.data); // أفضل حركة من Stockfish
+  };
+</script>
+
+</body>
+</html>
